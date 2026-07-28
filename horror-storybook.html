@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Andhere Ka Raaz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blood: #8b0000;
+      --fog:   #1a1a2e;
+      --ash:   #2e2e3e;
+      --bone:  #e8dcc8;
+      --gold:  #c9a84c;
+      --mist:  #4a4a6a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0a0a0f;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Crimson Text', serif;
+      overflow-x: hidden;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='4' fill='%238b0000'/%3E%3C/svg%3E"), auto;
+    }
+
+    /* Flickering background stars */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 20% 30%, rgba(200,160,76,0.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 80% 10%, rgba(200,160,76,0.2) 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 80%, rgba(200,160,76,0.15) 0%, transparent 100%),
+        radial-gradient(1px 1px at 10% 60%, rgba(200,160,76,0.2) 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 70%, rgba(200,160,76,0.3) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Cover Page */
+    #coverPage {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 2rem;
+      animation: fadeIn 1.5s ease;
+    }
+
+    .cover-skull {
+      font-size: 72px;
+      animation: float 3s ease-in-out infinite;
+      display: block;
+      margin-bottom: 1rem;
+      filter: drop-shadow(0 0 20px #8b0000);
+    }
+
+    .cover-title {
+      font-family: 'Creepster', cursive;
+      font-size: clamp(36px, 8vw, 64px);
+      color: var(--blood);
+      text-shadow: 0 0 30px #8b000088, 0 0 60px #8b000044;
+      letter-spacing: 4px;
+      margin-bottom: 0.5rem;
+      animation: flicker 4s infinite;
+    }
+
+    .cover-subtitle {
+      font-size: 16px;
+      color: var(--mist);
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-bottom: 2.5rem;
+    }
+
+    .cover-author {
+      font-size: 14px;
+      color: var(--gold);
+      opacity: 0.7;
+      font-style: italic;
+      margin-bottom: 3rem;
+    }
+
+    .start-btn {
+      background: transparent;
+      border: 1px solid var(--blood);
+      color: var(--bone);
+      font-family: 'Crimson Text', serif;
+      font-size: 18px;
+      padding: 14px 40px;
+      cursor: pointer;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .start-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--blood);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+      z-index: -1;
+    }
+
+    .start-btn:hover::before { transform: scaleX(1); }
+    .start-btn:hover { color: white; border-color: var(--blood); }
+
+    /* Book Container */
+    #bookContainer {
+      display: none;
+      position: relative;
+      z-index: 10;
+      width: min(680px, 95vw);
+    }
+
+    /* Book */
+    .book {
+      background: var(--fog);
+      border: 1px solid #3a2a2a;
+      border-radius: 4px 16px 16px 4px;
+      box-shadow:
+        -8px 0 0 #0a0a0f,
+        -12px 4px 20px rgba(0,0,0,0.8),
+        inset 4px 0 8px rgba(0,0,0,0.5),
+        0 0 40px rgba(139,0,0,0.15);
+      min-height: 420px;
+      padding: 2.5rem 2.5rem 2rem;
+      position: relative;
+      animation: pageFlip 0.4s ease;
+    }
+
+    /* Page spine line */
+    .book::before {
+      content: '';
+      position: absolute;
+      left: 28px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, #3a2a2a 20%, #3a2a2a 80%, transparent);
+    }
+
+    /* Chapter header */
+    .chapter-label {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--blood);
+      margin-bottom: 0.5rem;
+      padding-left: 2.5rem;
+    }
+
+    .chapter-title {
+      font-family: 'Creepster', cursive;
+      font-size: clamp(22px, 4vw, 32px);
+      color: var(--bone);
+      margin-bottom: 1.5rem;
+      padding-left: 2.5rem;
+      text-shadow: 0 0 20px rgba(139,0,0,0.4);
+      line-height: 1.2;
+    }
+
+    /* Decorative divider */
+    .divider {
+      text-align: center;
+      color: var(--blood);
+      font-size: 18px;
+      margin-bottom: 1.5rem;
+      opacity: 0.6;
+      letter-spacing: 8px;
+    }
+
+    /* Story text */
+    .story-text {
+      font-size: clamp(15px, 2.5vw, 18px);
+      line-height: 1.95;
+      color: var(--bone);
+      padding-left: 2.5rem;
+      opacity: 0.9;
+    }
+
+    .story-text p {
+      margin-bottom: 1.2rem;
+      text-indent: 1.5rem;
+    }
+
+    .story-text p:first-child::first-letter {
+      font-family: 'Creepster', cursive;
+      font-size: 52px;
+      float: left;
+      line-height: 0.8;
+      margin-right: 8px;
+      margin-top: 6px;
+      color: var(--blood);
+      text-shadow: 0 0 20px #8b000066;
+    }
+
+    .highlight {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .scary {
+      color: var(--blood);
+      font-weight: 600;
+    }
+
+    /* Page footer */
+    .page-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid #2a2a3a;
+      padding-left: 2.5rem;
+    }
+
+    .page-num {
+      font-size: 13px;
+      color: var(--mist);
+      letter-spacing: 2px;
+    }
+
+    .nav-btns { display: flex; gap: 12px; }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid #3a2a2a;
+      color: var(--bone);
+      font-family: 'Crimson Text', serif;
+      font-size: 15px;
+      padding: 8px 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-radius: 2px;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--blood);
+      color: var(--blood);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* Progress dots */
+    .progress-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 1.25rem;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #3a2a2a;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background: var(--blood);
+      box-shadow: 0 0 8px var(--blood);
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pageFlip {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-12px); }
+    }
+
+    @keyframes flicker {
+      0%, 95%, 100% { opacity: 1; }
+      96%           { opacity: 0.4; }
+      97%           { opacity: 1; }
+      98%           { opacity: 0.2; }
+      99%           { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COVER PAGE -->
+  <div id="coverPage">
+    <span class="cover-skull">💀</span>
+    <h1 class="cover-title">Andhere Ka Raaz</h1>
+    <p class="cover-subtitle">Ek Horror Kahani</p>
+    <p class="cover-author">— Raat ke 3 baje padhna forbidden hai —</p>
+    <button class="start-btn" onclick="openBook()">📖 Kitaab Kholo</button>
+  </div>
+
+  <!-- BOOK -->
+  <div id="bookContainer">
+    <div class="book" id="bookPage">
+      <div class="chapter-label" id="chapterLabel"></div>
+      <div class="chapter-title" id="chapterTitle"></div>
+      <div class="divider">⁂ ✦ ⁂</div>
+      <div class="story-text" id="storyContent"></div>
+      <div class="page-footer">
+        <span class="page-num" id="pageNum"></span>
+        <div class="nav-btns">
+          <button class="nav-btn" id="prevBtn" onclick="changePage(-1)">← Peeche</button>
+          <button class="nav-btn" id="nextBtn" onclick="changePage(1)">Aage →</button>
+        </div>
+      </div>
+    </div>
+    <div class="progress-dots" id="progressDots"></div>
+  </div>
+
+  <script>
+    const pages = [
+      {
+        chapter: "Chapter 1",
+        title: "Woh Purana Ghar",
+        content: `
+          <p>Raat ke <span class="scary">11:47</span> baj rahe the jab Arjun pehli baar us ghar ke saamne khada hua. Purana haveli — teen manzil, tooti khidkiyan, aur ek ajib si khamoshi jo uski haddiyon tak ghus jaati thi.</p>
+          <p><span class="highlight">"Koi nahi rehta yahan,"</span> local logo ne kaha tha. <span class="highlight">"Pichle teen saal se band hai."</span> Lekin Arjun ne YouTube pe hafte bhar research ki thi — yeh ghar viral tha. Subscribers chahiye the. Views chahiye the.</p>
+          <p>Usne apna phone nikala, camera on kiya, aur gate push kiya. <span class="scary">Cheek uthaa</span> — uss aawaaz mein kuch tha jo normal nahi tha. Jaise koi ro raha ho... ya hans raha ho.</p>
+          <p>Andar se ek <span class="scary">thandi hawa</span> aayi. August ka mahina tha. Garmi ki raat. Par yeh hawa...얼음처럼 thand thi.</p>
+        `
+      },
+      {
+        chapter: "Chapter 2",
+        title: "Seedhiyon Ki Aawaaz",
+        content: `
+          <p>Ground floor saaf tha — dust ke alawa. Arjun ka phone ka flashlight har kone mein jaata. Purana furniture dhaka hua tha safed chaddar se. Beech kamre mein ek <span class="scary">kursi</span> thi — akeli, bina chaddar ke.</p>
+          <p>Tabhi upar se aawaaz aayi. <span class="highlight">Dhak... dhak... dhak...</span></p>
+          <p>Seedhiyan. Koi chal raha tha. Dheere dheere. Arjun ka dil tez ho gaya. <span class="highlight">"Hello? Kaun hai?"</span> Awaaz us khaali kamre mein ghoomi aur kho gayi.</p>
+          <p>Jawab mila. Par woh aawaaz insaan ki nahi thi. Woh ek <span class="scary">hansne ki aawaaz</span> thi — bhari, gehra, bilkul seedha uske kaano mein ghuste hue. Aur woh aawaaz... seedhiyon se nahi aayi thi.</p>
+          <p>Woh <span class="scary">uske peeche</span> se aayi thi.</p>
+        `
+      },
+      {
+        chapter: "Chapter 3",
+        title: "Aaina Jhooth Nahi Bolta",
+        content: `
+          <p>Arjun muda. Peeche koi nahi tha. Bas ek bada sa <span class="scary">purana aaina</span> — frame toota hua, kaanch par kale nishan. Usne apna chehra dekha. Phir ek baar dekha.</p>
+          <p>Usके reflection ke peeche — kaafi peeche — kuch tha. Ek <span class="scary">saaya</span>. Lamba. Patla. Jhuka hua... jaise woh Arjun ke kaandhe pe jhank raha ho.</p>
+          <p>Arjun ne peeche muda nahi. Kyunki usne ek cheez notice ki jo uski neend uda gayi — <span class="highlight">us saaye ke haath mein kuch tha.</span></p>
+          <p>Ek <span class="scary">phone</span>. Arjun ke phone jaisa. Aur uspe chal raha tha Arjun ka hi Live stream... par Arjun ka phone abhi bhi uske haath mein tha.</p>
+        `
+      },
+      {
+        chapter: "Chapter 4",
+        title: "3 Baj Ke 13 Minute",
+        content: `
+          <p>Arjun bhaaga. Seedhiyan, gate, sadak — woh nahi ruka jab tak ek kilometer door nahi pahuncha. Haanfta hua, kaanpta hua, woh ek dukan ki seedi pe baitha.</p>
+          <p>Usne apna stream check kiya. <span class="scary">47,000 live viewers</span>. Comments mein sab ek hi cheez likh rahe the:</p>
+          <p><span class="highlight">"Arjun... woh abhi bhi tere peeche hai."</span></p>
+          <p>Arjun ne camera front pe kar liya. Apna chehra screen pe dekha — thaka hua, dara hua. Sab theek tha.</p>
+          <p>Tab ek comment aaya jo <span class="scary">27,000 logo ne like</span> kiya tha:</p>
+          <p><span class="highlight">"Arjun. Apne kaandhe par dekh. Left wala."</span></p>
+          <p>Arjun ne dekha.</p>
+          <p>Stream <span class="scary">band ho gayi</span>.</p>
+          <p>Arjun ka phone aaj bhi us ghar mein mila. Lekin <span class="scary">Arjun nahi mila.</span></p>
+        `
+      },
+      {
+        chapter: "Aakhri Baat",
+        title: "Tumhare Liye Ek Warning...",
+        content: `
+          <p>Yeh kahani sunne ke baad agar tumhe raat ko kisi ne tumhara naam liya ho — aur ghar mein koi nahi tha — toh samajh jaao.</p>
+          <p>Agar aaj raat tumhari neend nahi aayi... <span class="highlight">toh woh tumhare kamre mein bhi hai.</span></p>
+          <p>Lekin daro mat.</p>
+          <p>Darr se kuch nahi hoga.</p>
+          <p>Kyunki <span class="scary">woh tab aata hai jab tum darte nahi ho.</span></p>
+          <p style="text-align:center; margin-top: 2rem; letter-spacing: 4px; color: var(--gold); font-style: italic;">— Kahani khatam —</p>
+          <p style="text-align:center; font-size: 13px; color: var(--mist); letter-spacing: 2px; margin-top: 0.5rem;">Ya shayad... abhi shuru hui hai. 💀</p>
+        `
+      }
+    ];
+
+    let currentPage = 0;
+
+    function openBook() {
+      document.getElementById('coverPage').style.display = 'none';
+      document.getElementById('bookContainer').style.display = 'block';
+      buildDots();
+      renderPage();
+    }
+
+    function buildDots() {
+      const dots = document.getElementById('progressDots');
+      dots.innerHTML = '';
+      pages.forEach((_, i) => {
+        const d = document.createElement('div');
+        d.className = 'dot' + (i === 0 ? ' active' : '');
+        d.onclick = () => { currentPage = i; renderPage(); };
+        dots.appendChild(d);
+      });
+    }
+
+    function renderPage() {
+      const p = pages[currentPage];
+      document.getElementById('chapterLabel').textContent = p.chapter;
+      document.getElementById('chapterTitle').textContent = p.title;
+      document.getElementById('storyContent').innerHTML = p.content;
+      document.getElementById('pageNum').textContent = `Page ${currentPage + 1} of ${pages.length}`;
+      document.getElementById('prevBtn').disabled = currentPage === 0;
+      document.getElementById('nextBtn').disabled = currentPage === pages.length - 1;
+
+      // Dots update
+      document.querySelectorAll('.dot').forEach((d, i) => {
+        d.classList.toggle('active', i === currentPage);
+      });
+
+      // Page flip animation restart
+      const book = document.getElementById('bookPage');
+      book.style.animation = 'none';
+      book.offsetHeight;
+      book.style.animation = 'pageFlip 0.4s ease';
+    }
+
+    function changePage(dir) {
+      const next = currentPage + dir;
+      if (next < 0 || next >= pages.length) return;
+      currentPage = next;
+      renderPage();
+    }
+  </script>
+</body>
+</html>
